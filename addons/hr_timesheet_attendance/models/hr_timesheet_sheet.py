@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.tools.sql import drop_view_if_exists
 from odoo.tools.translate import _
 from odoo.exceptions import UserError
 
@@ -106,6 +107,7 @@ class hr_timesheet_sheet_sheet_day(models.Model):
 
     @api.model_cr
     def init(self):
+        drop_view_if_exists(self._cr, self._table)
         self._cr.execute("""create or replace view %s as
             SELECT
                 id,
