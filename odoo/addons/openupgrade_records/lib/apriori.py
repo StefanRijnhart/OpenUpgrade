@@ -56,7 +56,7 @@ merged_modules = {
     'portal_gamification': 'gamification',
     'portal_sale': 'sale',
     'portal_stock': 'portal',
-    'procurement': 'stock',
+    # 'procurement': 'stock',
     'project_issue': 'project',
     'project_issue_sheet': 'hr_timesheet',
     'report': 'base',
