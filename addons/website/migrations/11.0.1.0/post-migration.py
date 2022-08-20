@@ -151,6 +151,22 @@ def update_social_media(env):
     )
 
 
+def replace_multilang_reference(env):
+    """Adjust to API change on the http.request object"""
+    openupgrade.logged_query(
+        env.cr,
+        """
+        update ir_ui_view
+        set arch_db = replace(
+            arch_db,
+            'request.website_multilang',
+            'request.is_frontend_multilang')
+        where arch_db like '%request.website_multilang%'
+            and type = 'qweb';
+        """
+    )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     fill_website_pages(env)
@@ -161,6 +177,7 @@ def migrate(env, version):
     update_social_media(env)
     import_website_seo_redirection_data(env)
     update_menu_urls(env)
+    replace_multilang_reference(env)
     openupgrade.load_data(
         env.cr, 'website', 'migrations/11.0.1.0/noupdate_changes.xml',
     )
