@@ -17,11 +17,28 @@ def insert_footer_id(env):
             '<div id="footer" class="container hidden-print">')
         from ir_model_data imd
         where imd.model = 'ir.ui.view'
-            and imd.name = 'footer_default'
             and imd.module = 'website'
+            and imd.name = 'footer_default'
             and imd.noupdate
             and imd.res_id = uiv.id;
         """)
+
+
+def migrate_translations(env):
+    openupgrade.logged_query(
+        env.cr,
+        """
+        update ir_translation
+        set module = 'website',
+            name = 'ir.ui.view,arch_db',
+            state = 'translated',
+            type = 'model'
+        where module is null
+            and name = 'website'
+            and type = 'view'
+            and src != value;
+        """
+    )
 
 
 @openupgrade.migrate(use_env=True)
@@ -36,3 +53,4 @@ def migrate(env, version):
     # Remove action from main website backend menu
     env.ref("website.menu_website_configuration").action = False
     insert_footer_id(env)
+    migrate_translations(env)
