@@ -6,6 +6,24 @@ from openupgradelib import openupgrade
 from openerp.modules.registry import RegistryManager
 
 
+def insert_footer_id(env):
+    openupgrade.logged_query(
+        env.cr,
+        """
+        update ir_ui_view uiv
+        set arch_db = replace(
+            arch_db,
+            '<div class="container hidden-print">',
+            '<div id="footer" class="container hidden-print">')
+        from ir_model_data imd
+        where imd.model = 'ir.ui.view'
+            and imd.name = 'footer_default'
+            and imd.module = 'website'
+            and imd.noupdate
+            and imd.res_id = uiv.id;
+        """)
+
+
 @openupgrade.migrate(use_env=True)
 def migrate(env, version):
     pool = RegistryManager.get(env.cr.dbname)
@@ -17,3 +35,4 @@ def migrate(env, version):
     )
     # Remove action from main website backend menu
     env.ref("website.menu_website_configuration").action = False
+    insert_footer_id(env)
