@@ -1,0 +1,10 @@
+---Models in module 'base_automation'---
+---Fields in module 'base_automation'---
+base_automation / base.automation          / filter_pre_domain (char)      : now a function
+base_automation / base.automation          / on_change_field_ids (many2many): now a function
+base_automation / base.automation          / trg_date_calendar_id (many2one): now a function
+base_automation / base.automation          / trg_date_id (many2one)        : now a function
+base_automation / base.automation          / trg_date_range (integer)      : now a function
+base_automation / base.automation          / trg_date_range_type (selection): now a function
+base_automation / base.automation          / trigger_field_ids (many2many) : now a function
+---XML records in module 'base_automation'---
