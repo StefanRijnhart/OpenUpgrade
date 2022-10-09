@@ -90,6 +90,46 @@ def switch_noupdate_flag(env):
 
 
 def eliminate_duplicate_translations(cr):
+    # Update type from model to model_terms for known fields with a callable
+    # `translate` attribute.
+    openupgrade.logged_query(
+        cr,
+        """
+        update ir_translation it
+        set type = 'model_terms'
+        where it.type = 'model' and it.name in (
+            'blog.blog,content',
+            'digest.tip,tip_description',
+            'even.event,description',
+            'event.track,description',
+            'hr.job,website_description',
+            'im_livechat.channel,website_description',
+            'ir.ui.view,arch_db',
+            'product.template,quotation_only_description',
+            'product.template,website_description',
+            'res.partner,website_description',
+            'sale.order,website_description',
+            'sale.order.line,sale.order,website_description',
+            'sale.order.option,sale.order,website_description',
+            'sale.order.template,website_description',
+            'sale.order.template.line,sale.order,website_description',
+            'sale.order.template.option,sale.order,website_description',
+            'slide.channel,access_error_msg',
+            'slide.channel,description',
+            'theme.ir.ui.view,arch'
+        );
+        """
+    )
+    # Deduplicate model term translations
+    openupgrade.logged_query(
+        cr, """
+        DELETE FROM ir_translation WHERE id IN (
+            SELECT id FROM (
+                SELECT id, row_number() over (
+                    partition BY type, name, lang, res_id, src ORDER BY id
+                ) AS rnum FROM ir_translation WHERE type = 'model_terms'
+            ) t WHERE t.rnum > 1
+        )""")
     # Deduplicate code translations
     openupgrade.logged_query(
         cr, """
